@@ -13,3 +13,9 @@ if errorlevel 1 (
 )
 REG ADD "HKCU\Software\Mozilla\NativeMessagingHosts\webextension_local_filesystem_links" /ve /t REG_SZ /d "%~dp0webextension_local_filesystem_links_win.json" /f
 if errorlevel 1 exit /b 1
+reg query "HKCU\Software\Mozilla\NativeMessagingHosts\webextension_local_filesystem_links" >nul 2>&1
+if errorlevel 1 (
+  echo Native host registration failed.
+  exit /b 1
+)
+echo Native host registered successfully. Restart Firefox to apply.

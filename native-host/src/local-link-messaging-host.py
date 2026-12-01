@@ -214,19 +214,16 @@ def send_json(message):
 def openFile(pathStr, reveal=False):
     if currentOS == "win32":
       if reveal:
-        folderPath = os.path.dirname(pathStr)
-        result = win32api.ShellExecute(
-          0, u'open', folderPath, None, None, 5
-        )
-        if result <= 32:
-          raise OSError('ShellExecute could not open folder (code %s)' % result)
-        logger.info(
-          'Windows shell accepted folder-open request with result=%s folder=%r',
-          result, folderPath
-        )
-      else:
-        os.startfile(pathStr)
-      return
+        try:
+          result = subprocess.call(
+            'explorer /select,"%s"' % pathStr, shell=True
+          )
+          if result not in (0, 1):
+            raise OSError('explorer /select returned %s' % result)
+        except Exception:
+          folderPath = os.path.dirname(pathStr) or pathStr
+          win32api.ShellExecute(0, u'open', folderPath, None, None, 5)
+        return
 
     if reveal:
       command = fileExplorer['reveal']['cmd'] + ' ' + fileExplorer['reveal']['arg'] + "\"%s\"" % pathStr
